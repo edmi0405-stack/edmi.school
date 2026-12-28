@@ -1148,5 +1148,59 @@
       document.body.removeChild(ta);
     }
   </script>
+  <script>
+  const EDMI_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx5knoThxDjwJzGGkQCUQ0_3n8YxSGCjkhvdGzDszw9xdsbyo7WgBlZ1WdBn4idSlWR/exec';
+
+  (function attachEdmiSheetsSubmit() {
+    const form = document.getElementById('trialForm');
+    if (!form) return;
+
+    form.addEventListener('submit', async function (e) {
+      if (!EDMI_SCRIPT_URL || EDMI_SCRIPT_URL.includes('ВСТАВ_СЮДИ_СВІЙ_URL_EXEC')) return;
+
+      const subjects = Array.from(form.querySelectorAll('input[name="subject"]:checked')).map(el => el.value);
+      const days = Array.from(form.querySelectorAll('input[name="days"]:checked')).map(el => el.value);
+      const times = Array.from(form.querySelectorAll('input[name="time"]:checked')).map(el => el.value);
+      const goals = Array.from(form.querySelectorAll('input[name="goals"]:checked')).map(el => el.value);
+      const customGoal = form.querySelector('[name="customGoal"]')?.value?.trim();
+      if (customGoal) goals.push('Своя відповідь: ' + customGoal);
+
+      const country = form.querySelector('[name="phoneCountry"]')?.value || '+380';
+      const rawPhone = form.querySelector('[name="phone"]')?.value?.trim() || '';
+
+      const payload = new URLSearchParams({
+        subject: subjects.join(', '),
+        format: form.querySelector('[name="format"]')?.value || '',
+        name: form.querySelector('[name="name"]')?.value?.trim() || '',
+        birthDate: form.querySelector('[name="birthDate"]')?.value?.trim() || '',
+        phone: (country + ' ' + rawPhone).trim(),
+        telegram: form.querySelector('[name="telegram"]')?.value?.trim() || '',
+        email: form.querySelector('[name="email"]')?.value?.trim() || '',
+        who: form.querySelector('input[name="who"]:checked')?.value || '',
+        childInfo: form.querySelector('[name="childInfo"]')?.value?.trim() || '',
+        grade: form.querySelector('input[name="grade"]:checked')?.value || '',
+        level: form.querySelector('input[name="level"]:checked')?.value || '',
+        timezone: form.querySelector('[name="timezone"]')?.value?.trim() || '',
+        days: days.join(', '),
+        time: times.join(', '),
+        frequency: form.querySelector('[name="frequency"]')?.value?.trim() || '',
+        goals: goals.join(', '),
+        expectations: form.querySelector('[name="expectations"]')?.value?.trim() || '',
+        teacherWishes: form.querySelector('[name="teacherWishes"]')?.value?.trim() || ''
+      });
+
+      try {
+        await fetch(EDMI_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: payload.toString()
+        });
+      } catch (err) {
+        console.error('Edmi Sheets submit error:', err);
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
