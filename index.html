@@ -1,628 +1,244 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>edmi.school — Запис на пробний урок</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            display: ['Montserrat', 'sans-serif'],
-            sans: ['Manrope', 'sans-serif'],
-          },
-          colors: {
-            edmi: {
-              navy: '#0A0373',
-              lavender: '#BBA1EC',
-              lavenderSoft: '#F5F1FD',
-              lavenderBorder: '#DFD8F5',
-              pink: '#F05E9D',
-              pinkHover: '#DC4B8B',
-              blush: '#FFD9FC',
-              sky: '#EAF4FF',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    .notebook-bg {
-      background-color: #fafbff;
-      background-image:
-        linear-gradient(to right, rgba(187, 161, 236, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(187, 161, 236, 0.22) 1px, transparent 1px);
-      background-size: 24px 24px;
-    }
-
-    .washi-tape {
-      position: absolute;
-      height: 22px;
-      pointer-events: none;
-      backdrop-filter: blur(2px);
-      box-shadow: 0 2px 6px rgba(10, 3, 115, 0.08);
-      clip-path: polygon(
-        2% 0%, 98% 0%, 100% 18%, 97% 38%, 100% 58%, 98% 78%, 100% 100%,
-        2% 100%, 0% 82%, 3% 62%, 0% 42%, 2% 22%
-      );
-    }
-    .washi-pink { background: rgba(240, 94, 157, 0.48); }
-    .washi-lavender { background: rgba(187, 161, 236, 0.58); }
-
-    .form-card {
-      box-shadow:
-        0 20px 44px -16px rgba(10, 3, 115, 0.14),
-        0 4px 14px -2px rgba(187, 161, 236, 0.25);
-    }
-
-    .edmi-input {
-      width: 100%;
-      background: transparent;
-      border: 0;
-      border-bottom: 1.5px solid #D6CDF0;
-      padding: 10px 4px 10px 0;
-      font-size: 15px;
-      font-weight: 500;
-      color: #0A0373;
-      border-radius: 0;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-    .edmi-input::placeholder {
-      color: rgba(10, 3, 115, 0.36);
-      font-weight: 400;
-    }
-    .edmi-input:focus {
-      outline: none;
-      border-bottom-color: #BBA1EC;
-      box-shadow: 0 1px 0 0 #BBA1EC;
-    }
-
-    .edmi-select {
-      appearance: none;
-      -webkit-appearance: none;
-      padding-right: 32px;
-      cursor: pointer;
-    }
-
-    .edmi-radio {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      border: 1.8px solid #BBA1EC;
-      border-radius: 9999px;
-      background-color: #ffffff;
-      display: inline-grid;
-      place-content: center;
-      cursor: pointer;
-      transition: border-color 0.18s ease, transform 0.15s ease;
-      margin: 0;
-    }
-    .edmi-radio::before {
-      content: "";
-      width: 10px;
-      height: 10px;
-      border-radius: 9999px;
-      transform: scale(0);
-      transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
-      background-color: #BBA1EC;
-    }
-    .edmi-radio:checked::before { transform: scale(1); }
-    .edmi-radio:checked { border-color: #9A7AE0; }
-
-    .edmi-checkbox {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      border: 1.8px solid #BBA1EC;
-      border-radius: 6px;
-      background-color: #ffffff;
-      display: inline-grid;
-      place-content: center;
-      cursor: pointer;
-      transition: background-color 0.18s ease, border-color 0.18s ease;
-      margin: 0;
-    }
-    .edmi-checkbox::before {
-      content: "";
-      width: 11px;
-      height: 11px;
-      transform: scale(0);
-      transition: transform 0.14s ease-in-out;
-      background-color: #ffffff;
-      clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-    }
-    .edmi-checkbox:checked {
-      background-color: #BBA1EC;
-      border-color: #9A7AE0;
-    }
-    .edmi-checkbox:checked::before { transform: scale(1); }
-
-    .subject-chip-input:checked + .subject-chip {
-      background-color: #BBA1EC;
-      border-color: #9A7AE0;
-      color: #ffffff;
-      box-shadow: 0 6px 14px -4px rgba(187, 161, 236, 0.7);
-    }
-    .subject-chip-input:checked + .subject-chip .subject-check { display: inline-flex; }
-    .subject-chip-input:focus-visible + .subject-chip {
-      outline: 2px solid #0A0373;
-      outline-offset: 2px;
-    }
-
-    @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-pop { animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>edmi.school — Запис на пробний урок</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:ital,wght@0,700;0,800;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0A0373;--lav:#BBA1EC;--soft:#F5F1FD;--line:#DFD8F5;--pink:#F05E9D;--err:#B8235F}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--navy);font:500 15px/1.45 Manrope,sans-serif;background:#fafbff linear-gradient(to right,#bba1ec38 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(to right,#bba1ec38 1px,transparent 1px),linear-gradient(to bottom,#bba1ec38 1px,transparent 1px);border-top:8px solid var(--lav)}
+main{max-width:520px;margin:auto;padding:28px 16px 40px}
+.logo{display:table;margin:0 auto 22px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 18px;font:800 20px Montserrat,sans-serif}
+.logo small{font:600 12px Manrope,sans-serif;opacity:.55}
+.card{position:relative;background:#fff;border:1px solid var(--line);border-radius:28px;padding:32px 22px;box-shadow:0 20px 44px -16px #0a037324}
+.tape{position:absolute;top:-11px;width:96px;height:22px;left:28px;background:#f05e9d7a;transform:rotate(-3deg)}
+.tape+.tape{left:auto;right:28px;background:#bba1ec94;transform:rotate(3deg)}
+h1{font:800 27px/1.35 Montserrat,sans-serif;margin:0 0 12px}
+h1 span{border:1.5px solid var(--lav);border-radius:99px;padding:0 12px;white-space:nowrap}
+h1 em{color:var(--lav)}
+.lead{opacity:.7;font-size:14px}
+.f{margin-top:24px}
+.t{display:block;font-weight:700;margin-bottom:8px}
+.t i{font-weight:500;font-style:normal;opacity:.6;font-size:13px}
+input:not([type=checkbox],[type=radio]),select{width:100%;border:0;border-bottom:1.5px solid #D6CDF0;background:#fff;padding:10px 2px;font:500 16px Manrope,sans-serif;color:var(--navy);border-radius:0}
+input:focus,select:focus{outline:0;border-bottom:2px solid var(--pink)}
+.phone{display:flex;gap:8px}
+.phone select{width:118px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;opacity:0}
+.chips span{display:block;border:1.5px solid var(--lav);border-radius:99px;padding:7px 14px;font-size:14px;font-weight:600}
+.chips input:checked+span{background:var(--lav);color:#fff}
+.chips input:checked+span::before{content:"✓ "}
+.chips input:focus-visible+span{outline:2px solid var(--navy);outline-offset:2px}
+.list label{display:flex;gap:12px;align-items:center;padding:5px 0;cursor:pointer}
+.list input{width:20px;height:20px;flex:none;margin:0;accent-color:#9A7AE0}
+details{margin-top:28px;border:1.5px dashed var(--lav);border-radius:18px;padding:14px 16px}
+summary{cursor:pointer;font-weight:700}
+.err{display:block;color:var(--err);font-size:13px;font-weight:600;margin-top:6px}
+.bad input:not([type=checkbox],[type=radio]){border-bottom-color:var(--err)}
+button{width:100%;margin-top:28px;border:0;border-radius:16px;padding:16px;background:var(--pink);color:#fff;font:700 16px Montserrat,sans-serif;cursor:pointer}
+button:disabled{opacity:.65}
+.note{text-align:center;font-size:12px;opacity:.55}
+.hp{position:absolute;left:-9999px}
+#done{text-align:center}
+</style>
 </head>
+<body>
+<main>
+<div class="logo">edmi <small>.school</small></div>
+<section class="card">
+<div class="tape"></div><div class="tape"></div>
+<form id="form" novalidate>
+  <h1>Підбери <span>свій курс</span> та навчайся <em>разом</em> з нами</h1>
+  <p class="lead">Заповни заявку на пробний урок: ми визначимо рівень, підберемо викладача та план під твої цілі.</p>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-<body class="notebook-bg text-edmi-navy font-sans antialiased min-h-screen flex flex-col justify-center selection:bg-edmi-blush selection:text-edmi-navy">
-  <div class="w-full h-2 bg-gradient-to-r from-edmi-blush via-edmi-lavender to-edmi-pink fixed top-0 left-0 z-10"></div>
+  <div class="f" data-f="who"><span class="t">Хто буде навчатися? *</span><div class="chips" data-type="radio" data-name="who" data-opts="Я|Моя дитина"></div></div>
+  <div class="f" data-f="subject"><span class="t">Предмет * <i>можна декілька</i></span><div class="chips" data-type="checkbox" data-name="subject" data-opts="Математика|Українська мова|Біологія|Історія|Фізика|Хімія|Англійська мова|Німецька мова|Польська мова"></div></div>
+  <div class="f" data-f="name"><label class="t" for="name">Ваше ім’я *</label><input id="name" name="name" autocomplete="given-name"></div>
+  <div class="f" data-f="birthDate"><label class="t" for="birthDate">Ваша дата народження *</label><input type="date" id="birthDate" name="birthDate"></div>
+  <div class="f" data-f="childName" hidden><label class="t" for="childName">Ім’я та прізвище дитини *</label><input id="childName" name="childName"></div>
+  <div class="f" data-f="childBirth" hidden><label class="t" for="childBirth">Рік народження дитини *</label><input id="childBirth" name="childBirth" inputmode="numeric" maxlength="4" placeholder="Наприклад, 2015"></div>
+  <div class="f" data-f="grade"><span class="t" id="gradeTitle">Клас або статус *</span><div class="chips" data-type="radio" data-name="grade" data-opts="1 клас|2 клас|3 клас|4 клас|5 клас|6 клас|7 клас|8 клас|9 клас|10 клас|11 клас|Студент|Дорослий"></div></div>
+  <div class="f" data-f="phone"><label class="t" for="phone">Номер телефону *</label>
+    <div class="phone"><select id="phoneCountry" name="phoneCountry" aria-label="Код країни"></select><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="067 123 45 67"></div></div>
+  <div class="f" data-f="email"><label class="t" for="email">E-mail *</label><input type="email" id="email" name="email" autocomplete="email" placeholder="user@gmail.com"></div>
+  <div class="f"><label class="t" for="telegram">Telegram <i>за наявності</i></label><input id="telegram" name="telegram" placeholder="@user" autocapitalize="off"></div>
 
-  <main class="w-full max-w-[520px] mx-auto px-4 pt-9 pb-10">
-    <div class="text-center mb-5">
-      <div class="inline-flex items-center gap-2 bg-white/90 border border-edmi-lavenderBorder px-4 py-1.5 rounded-full shadow-sm">
-        <span class="font-display font-extrabold text-xl tracking-[-0.04em] text-edmi-navy">edmi</span>
-        <span class="text-xs font-semibold text-edmi-navy/55">.school</span>
-      </div>
-    </div>
+  <details>
+    <summary>Додаткові побажання (необов’язково)</summary>
+    <div class="f"><label class="t" for="format">Формат навчання</label><select id="format" name="format"><option>Поки не знаю, порадьте</option><option>Індивідуальні заняття</option><option>Парні заняття (з другом)</option><option>Міні-група (3–5 учнів)</option></select></div>
+    <div class="f"><span class="t">Поточний рівень</span><div class="list" data-type="radio" data-name="level" data-opts="Починаємо з нуля / багато прогалин|Початковий (хочу підтягнути основу)|Середній (впевнена база, треба поглибити)|Вище середнього / високий (готуюсь на максимум)|Не знаю свій рівень"></div></div>
+    <div class="f"><span class="t">Зручні дні</span><div class="chips" data-type="checkbox" data-name="days" data-opts="Понеділок|Вівторок|Середа|Четвер|П’ятниця|Субота|Неділя|Будь-який|Поки не знаю"></div></div>
+    <div class="f"><span class="t">Зручний час за Києвом</span><div class="chips" data-type="checkbox" data-name="time" data-opts="Ранок|День|Вечір"></div></div>
+    <div class="f"><label class="t" for="frequency">Занять на тиждень</label><input id="frequency" name="frequency" placeholder="Наприклад, 2"></div>
+    <div class="f"><span class="t">Ціль занять</span><div class="list" data-type="checkbox" data-name="goals" data-opts="Підготовка до НМТ / ДПА|Підтягнути шкільну програму та оцінки|Поглиблене вивчення / олімпіади|Для навчання або вступу в іноземний ВНЗ|Міжнародні іспити (IELTS, Goethe тощо)|Для роботи або подорожей|Розмовна / побутова мова|Своя відповідь"></div>
+      <input name="goalOther" id="goalOther" placeholder="Напишіть свою ціль" aria-label="Своя ціль" hidden></div>
+    <div class="f"><label class="t" for="timezone">Місто або часовий пояс</label><input id="timezone" name="timezone" placeholder="Київ / Україна"></div>
+    <div class="f"><label class="t" for="expectations">Очікування від уроків</label><input id="expectations" name="expectations"></div>
+    <div class="f"><label class="t" for="teacherWishes">Побажання щодо викладача</label><input id="teacherWishes" name="teacherWishes"></div>
+  </details>
 
-    <section class="relative bg-white rounded-[28px] border border-edmi-lavenderBorder form-card px-5 py-7 sm:px-8 sm:py-9">
-      <div class="washi-tape washi-pink w-24 -top-2.5 left-7 -rotate-3"></div>
-      <div class="washi-tape washi-lavender w-24 -top-2.5 right-7 rotate-3"></div>
+  <button id="btn">Записатися на пробний урок</button>
+  <span class="err" id="sendError" role="alert"></span>
+  <p class="note">Натискаючи кнопку, ви погоджуєтесь на обробку заявки менеджером edmi.school</p>
+</form>
+<div id="done" hidden>
+  <h1>Заявку прийнято!</h1>
+  <p class="lead">Дякуємо! Менеджер edmi.school зв’яжеться з вами, щоб узгодити час пробного уроку.</p>
+  <button type="button" onclick="location.reload()">Заповнити ще одну заявку</button>
+</div>
+</section>
+</main>
+<script>
+const URL_GS = "https://script.google.com/macros/s/AKfycbx5knoThxDjwJzGGkQCUQ0_3n8YxSGCjkhvdGzDszw9xdsbyo7WgBlZ1WdBn4idSlWR/exec";
+const DRAFT = "edmiDraft";
+const $ = id => document.getElementById(id);
+const form = $("form");
+// код: [назва, мін. цифр, макс. цифр]
+const PHONES = {"380":["UA",9,9],"48":["PL",9,9],"49":["DE",10,11],"44":["GB",10,10],"1":["US/CA",10,10],"420":["CZ",9,9],"39":["IT",9,10],"34":["ES",9,9],"33":["FR",9,9],"":["Інший",8,15]};
 
-      <header class="mb-7">
-        <h1 class="font-display font-extrabold text-[1.55rem] sm:text-[1.75rem] leading-[1.32] tracking-[-0.02em] text-edmi-navy">
-          Підбери
-          <span class="inline-block border-[1.5px] border-edmi-lavender rounded-full px-3 py-0.5 mx-0.5 text-edmi-navy font-bold">
-            свій курс
-          </span>
-          та
-          <span class="relative inline-block">
-            <span class="relative z-10">навчайся</span>
-            <svg class="absolute left-0 -bottom-1.5 w-full h-3 text-edmi-pink/80 pointer-events-none" viewBox="0 0 120 12" fill="none" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M2 7C14 2 22 10 34 6C46 2 54 10 66 6C78 2 86 10 98 6C106 3.5 112 6 118 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="block mt-1">
-            <em class="font-display italic font-bold text-edmi-lavender mr-1">разом</em> з нами
-          </span>
-        </h1>
-        <p class="mt-3.5 text-[13.5px] sm:text-sm font-medium text-edmi-navy/70 leading-relaxed">
-          Заповни заявку на пробний урок — ми визначимо поточний рівень, підберемо викладача та план навчання під твої цілі.
-        </p>
-      </header>
+["380","48","49","44","1","420","39","34","33",""].forEach(c => $("phoneCountry").add(new Option(c ? `${PHONES[c][0]} +${c}` : "Інший", c)));
+document.querySelectorAll("[data-opts]").forEach(box => {
+  const {type, name, opts} = box.dataset;
+  box.innerHTML = opts.split("|").map(v => `<label><input type="${type}" name="${name}" value="${v}"><span>${v}</span></label>`).join("");
+});
 
-      <form id="trialForm" class="space-y-6" novalidate>
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-2.5">
-            Вибери предмет<span class="text-edmi-pink">*</span>
-            <span class="font-medium text-edmi-navy/60 text-[12.5px]">(можна обрати декілька)</span>
-          </span>
-          <div id="subjectsGroup" class="flex flex-wrap gap-2">
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Математика" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Математика</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Українська мова" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Українська мова</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Біологія" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Біологія</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Історія" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Історія</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Фізика" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Фізика</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Хімія" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Хімія</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Англійська мова" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Англійська мова</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Німецька мова" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Німецька мова</span></span></label>
-            <label class="cursor-pointer select-none"><input type="checkbox" name="subject" value="Польська мова" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13.5px] font-semibold text-edmi-navy transition-all active:scale-95"><svg class="subject-check hidden w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg><span>Польська мова</span></span></label>
-          </div>
-        </div>
+const val = n => (new FormData(form).get(n) || "").trim();
+const all = n => new FormData(form).getAll(n);
 
-        <div>
-          <label for="format" class="block text-[14px] font-bold text-edmi-navy mb-1">Формат навчання<span class="text-edmi-pink">*</span></label>
-          <div class="relative">
-            <select id="format" name="format" required class="edmi-input edmi-select">
-              <option value="Індивідуальні заняття">Індивідуальні заняття</option>
-              <option value="Парні заняття (з другом)">Парні заняття (з другом)</option>
-              <option value="Міні-група (3–5 учнів)">Міні-група (3–5 учнів)</option>
-              <option value="Поки не знаю, порадьте">Поки не знаю, порадьте</option>
-            </select>
-            <svg class="w-4 h-4 text-edmi-lavender absolute right-1 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
-          </div>
-        </div>
+const d = new Date();
+const today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+$("birthDate").max = today; $("birthDate").min = "1920-01-01";
 
-        <div>
-          <label for="name" class="block text-[14px] font-bold text-edmi-navy mb-1">Ім’я<span class="text-edmi-pink">*</span></label>
-          <input type="text" id="name" name="name" required placeholder="Олександр" class="edmi-input" />
-        </div>
+function normalizePhone() {
+  let raw = val("phone"), n = raw.replace(/\D/g, ""), code = $("phoneCountry").value;
+  if (raw.startsWith("00")) { raw = "+" + n.slice(2); n = n.slice(2); }
+  if (raw.startsWith("+")) {
+    code = Object.keys(PHONES).filter(c => c && n.startsWith(c))[0] || "";
+    $("phoneCountry").value = code;
+    n = n.slice(code.length);
+  } else if (code && n.startsWith(code) && n.length > PHONES[code][2]) n = n.slice(code.length);
+  if (code && code !== "39") n = n.replace(/^0/, "");
+  return {code, n};
+}
 
-        <div>
-          <label for="birthDate" class="block text-[14px] font-bold text-edmi-navy mb-1">Дата народження<span class="text-edmi-pink">*</span></label>
-          <input type="date" id="birthDate" name="birthDate" required min="1920-01-01" class="edmi-input cursor-pointer" />
-        </div>
+function refresh() {
+  const child = val("who") === "Моя дитина";
+  const field = k => form.querySelector(`[data-f="${k}"]`);
+  field("childName").hidden = field("childBirth").hidden = !child;
+  field("birthDate").hidden = child;
+  $("gradeTitle").textContent = child ? "В якому класі дитина або статус? *" : "Клас або статус *";
+  const lang = all("subject").some(s => s.includes("мова"));
+  form.querySelectorAll('[name="goals"]').forEach(i => {
+    if (!/Розмовна|іспити/.test(i.value)) return;
+    i.closest("label").hidden = !lang;
+    if (!lang) i.checked = false;
+  });
+  $("goalOther").hidden = !all("goals").includes("Своя відповідь");
+}
 
-        <div>
-          <label for="phone" class="block text-[14px] font-bold text-edmi-navy mb-1">Номер телефону<span class="text-edmi-pink">*</span></label>
-          <div class="flex items-center gap-2 border-b-[1.5px] border-[#D6CDF0] focus-within:border-edmi-lavender transition-colors">
-            <select id="phoneCountry" name="phoneCountry" aria-label="Код країни" class="bg-edmi-sky/75 hover:bg-edmi-sky text-edmi-navy text-[12px] font-bold rounded-lg px-2 py-1.5 my-1.5 border border-edmi-lavenderBorder focus:outline-none focus:border-edmi-lavender cursor-pointer shrink-0">
-              <option value="+380" selected>UA +380</option>
-              <option value="+48">PL +48</option>
-              <option value="+49">DE +49</option>
-              <option value="+44">GB +44</option>
-              <option value="+1">US +1</option>
-              <option value="+420">CZ +420</option>
-              <option value="+39">IT +39</option>
-              <option value="+34">ES +34</option>
-              <option value="+33">FR +33</option>
-            </select>
-            <input
-              type="tel"
-              id="phone"
-              name="phone"
-              inputmode="numeric"
-              autocomplete="tel-national"
-              maxlength="9"
-              required
-              placeholder="67 123 45 67"
-              class="w-full bg-transparent py-2.5 text-[15px] font-medium text-edmi-navy placeholder:text-edmi-navy/35 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="telegram" class="block text-[14px] font-bold text-edmi-navy mb-1">Твій username в телеграмі <span class="font-medium text-edmi-navy/60">(за наявності)</span></label>
-          <input type="text" id="telegram" name="telegram" placeholder="@user" class="edmi-input" />
-        </div>
-
-        <div>
-          <label for="email" class="block text-[14px] font-bold text-edmi-navy mb-1">E-mail<span class="text-edmi-pink">*</span></label>
-          <input type="email" id="email" name="email" required placeholder="user@gmail.com" class="edmi-input" />
-        </div>
-
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-3">Хто буде навчатися?<span class="text-edmi-pink">*</span></span>
-          <div class="space-y-2.5">
-            <label class="flex items-center gap-3 cursor-pointer text-[14.5px] font-medium text-edmi-navy/90"><input type="radio" name="who" value="Я" checked class="edmi-radio" /><span>Я</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14.5px] font-medium text-edmi-navy/90"><input type="radio" name="who" value="Моя дитина" class="edmi-radio" /><span>Моя дитина</span></label>
-          </div>
-        </div>
-
-        <div id="childInfoBlock" class="rounded-2xl transition-all duration-200 p-0">
-          <label for="childInfo" class="block text-[14px] font-bold text-edmi-navy mb-1">Якщо дитина — вкажіть ім’я, прізвище та дату народження</label>
-          <input type="text" id="childInfo" name="childInfo" placeholder="Марія Шевченко, 01.01.2014" class="edmi-input" />
-        </div>
-
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-2.5">В якому класі навчаєшся?<span class="text-edmi-pink">*</span></span>
-          <div id="gradeGroup" class="flex flex-wrap gap-2">
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="1 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">1 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="2 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">2 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="3 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">3 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="4 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">4 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="5 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">5 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="6 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">6 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="7 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">7 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="8 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">8 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="9 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">9 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="10 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">10 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="11 клас" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-white hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">11 клас</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="Студент" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3.5 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-edmi-sky/60 hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">Студент</span></label>
-            <label class="cursor-pointer select-none"><input type="radio" name="grade" value="Дорослий" class="sr-only subject-chip-input" /><span class="subject-chip inline-flex items-center px-3.5 py-1.5 rounded-full border-[1.5px] border-edmi-lavender bg-edmi-sky/60 hover:bg-edmi-lavenderSoft text-[13px] font-semibold text-edmi-navy transition-all active:scale-95">Дорослий</span></label>
-          </div>
-        </div>
-
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-3">Поточний рівень знань з предмета</span>
-          <div class="space-y-2.5">
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="radio" name="level" value="Починаємо з нуля / багато прогалин" checked class="edmi-radio mt-0.5" /><span>Починаємо з нуля / багато прогалин</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="radio" name="level" value="Базові знання (орієнтуюся у простих темах)" class="edmi-radio mt-0.5" /><span>Базові знання (орієнтуюся у простих темах)</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="radio" name="level" value="Початковий (хочу підтягнути основу)" class="edmi-radio mt-0.5" /><span>Початковий (хочу підтягнути основу)</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="radio" name="level" value="Середній (впевнена база, треба поглибити)" class="edmi-radio mt-0.5" /><span>Середній (впевнена база, треба поглибити)</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="radio" name="level" value="Вище середнього / високий (готуюсь на максимум)" class="edmi-radio mt-0.5" /><span>Вище середнього / високий (готуюсь на максимум)</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="radio" name="level" value="Не знаю свій рівень" class="edmi-radio mt-0.5" /><span>Не знаю свій рівень</span></label>
-          </div>
-        </div>
-
-        <div>
-          <label for="timezone" class="block text-[14px] font-bold text-edmi-navy mb-1">Часовий пояс або місцезнаходження</label>
-          <input type="text" id="timezone" name="timezone" placeholder="Київ / Україна" class="edmi-input" />
-        </div>
-
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-3">Зручні дні для занять <span class="font-medium text-edmi-navy/60">(можна вибрати декілька варіантів)</span></span>
-          <div class="grid grid-cols-1 gap-2.5">
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Понеділок" class="edmi-checkbox" /><span>Понеділок</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Вівторок" class="edmi-checkbox" /><span>Вівторок</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Середа" class="edmi-checkbox" /><span>Середа</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Четвер" class="edmi-checkbox" /><span>Четвер</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="П’ятниця" class="edmi-checkbox" /><span>П’ятниця</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Субота" class="edmi-checkbox" /><span>Субота</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Неділя" class="edmi-checkbox" /><span>Неділя</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Будь-який" class="edmi-checkbox" /><span>Будь-який</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="days" value="Поки не знаю" class="edmi-checkbox" /><span>Поки не знаю</span></label>
-          </div>
-        </div>
-
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-3">Зручний час для занять по Києву <span class="font-medium text-edmi-navy/60">(можна вибрати декілька варіантів)</span></span>
-          <div class="space-y-2.5">
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="time" value="Ранок" class="edmi-checkbox" /><span>Ранок</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="time" value="День" class="edmi-checkbox" /><span>День</span></label>
-            <label class="flex items-center gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="time" value="Вечір" class="edmi-checkbox" /><span>Вечір</span></label>
-          </div>
-        </div>
-
-        <div>
-          <label for="frequency" class="block text-[14px] font-bold text-edmi-navy mb-1">Бажана кількість занять на тиждень</label>
-          <input type="text" id="frequency" name="frequency" placeholder="Наприклад, 2 рази на тиждень" class="edmi-input" />
-        </div>
-
-        <div>
-          <span class="block text-[14px] font-bold text-edmi-navy mb-3">Ціль занять <span class="font-medium text-edmi-navy/60">(можна вибрати декілька варіантів)</span></span>
-          <div class="space-y-2.5">
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Підготовка до НМТ / ДПА" class="edmi-checkbox mt-0.5" /><span>Підготовка до НМТ / ДПА</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Підтягнути шкільну програму та оцінки" class="edmi-checkbox mt-0.5" /><span>Підтягнути шкільну програму та оцінки</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Поглиблене вивчення / олімпіади" class="edmi-checkbox mt-0.5" /><span>Поглиблене вивчення / олімпіади</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Для навчання або вступу в іноземний ВНЗ" class="edmi-checkbox mt-0.5" /><span>Для навчання або вступу в іноземний ВНЗ</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Міжнародні іспити (IELTS, Goethe тощо)" class="edmi-checkbox mt-0.5" /><span>Міжнародні іспити (IELTS, Goethe тощо)</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Для роботи або подорожей" class="edmi-checkbox mt-0.5" /><span>Для роботи або подорожей</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" name="goals" value="Розмовна / побутова мова" class="edmi-checkbox mt-0.5" /><span>Розмовна / побутова мова</span></label>
-            <label class="flex items-start gap-3 cursor-pointer text-[14px] font-medium text-edmi-navy/90"><input type="checkbox" id="goalOtherCheckbox" name="goals" value="Своя відповідь" class="edmi-checkbox mt-0.5" /><span>Своя відповідь</span></label>
-            <div id="goalOtherWrap" class="hidden pl-8 pt-0.5">
-              <input type="text" id="goalOtherInput" name="goalOther" placeholder="Напишіть свою ціль..." class="edmi-input text-[14px]" />
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label for="expectations" class="block text-[14px] font-bold text-edmi-navy mb-1">Очікування від уроків</label>
-          <input type="text" id="expectations" name="expectations" placeholder="Ваша відповідь" class="edmi-input" />
-        </div>
-
-        <div>
-          <label for="teacherWishes" class="block text-[14px] font-bold text-edmi-navy mb-1">Побажання стосовно викладача</label>
-          <input type="text" id="teacherWishes" name="teacherWishes" placeholder="Ваша відповідь" class="edmi-input" />
-        </div>
-
-        <div id="formError" class="hidden text-xs font-semibold text-edmi-pinkHover bg-edmi-blush/45 border border-edmi-pink/40 rounded-xl px-3.5 py-2.5"></div>
-
-        <div class="pt-2">
-          <button
-            type="submit"
-            id="submitBtn"
-            class="w-full bg-edmi-pink hover:bg-edmi-pinkHover active:scale-[0.99] text-white font-display font-bold text-[15px] sm:text-base py-4 rounded-2xl shadow-[0_10px_24px_-6px_rgba(240,94,157,0.65)] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
-          >
-            <span>Записатися на пробний урок</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-          </button>
-          <p class="text-center text-[11.5px] font-medium text-edmi-navy/45 mt-3">
-            Натискаючи кнопку, ви погоджуєтесь на обробку заявки менеджером edmi.school
-          </p>
-        </div>
-      </form>
-
-      <div id="successState" class="hidden text-center py-6 animate-pop">
-        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-edmi-sky border border-edmi-lavenderBorder flex items-center justify-center text-edmi-pink">
-          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-edmi-navy mb-2">
-          Заявку прийнято!
-        </h2>
-        <p class="text-sm font-medium text-edmi-navy/70 leading-relaxed max-w-[360px] mx-auto mb-6">
-          Дякуємо! Ми отримали вашу анкету для edmi.school і незабаром зв’яжемось із вами, щоб підібрати викладача та узгодити час пробного уроку.
-        </p>
-        <button
-          type="button"
-          id="resetBtn"
-          class="w-full bg-edmi-sky hover:bg-edmi-lavenderSoft border border-edmi-lavenderBorder text-edmi-navy font-display font-bold text-sm py-3.5 rounded-2xl transition-colors"
-        >
-          Заповнити ще одну заявку
-        </button>
-      </div>
-    </section>
-  </main>
-
-  <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5knoThxDjwJzGGkQCUQ0_3n8YxSGCjkhvdGzDszw9xdsbyo7WgBlZ1WdBn4idSlWR/exec";
-
-    const PHONE_LIMITS = {
-      "+380": { len: 9, placeholder: "67 123 45 67" },
-      "+48":  { len: 9, placeholder: "501 234 567" },
-      "+49":  { len: 11, placeholder: "151 23456789" },
-      "+44":  { len: 10, placeholder: "7400 123456" },
-      "+1":   { len: 10, placeholder: "202 555 0147" },
-      "+420": { len: 9, placeholder: "601 123 456" },
-      "+39":  { len: 10, placeholder: "312 345 6789" },
-      "+34":  { len: 9, placeholder: "612 345 678" },
-      "+33":  { len: 9, placeholder: "6 12 34 56 78" },
-    };
-
-    const form = document.getElementById("trialForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const formError = document.getElementById("formError");
-    const successState = document.getElementById("successState");
-    const resetBtn = document.getElementById("resetBtn");
-    const childInfoBlock = document.getElementById("childInfoBlock");
-    const birthDateInput = document.getElementById("birthDate");
-    const phoneCountry = document.getElementById("phoneCountry");
-    const phoneInput = document.getElementById("phone");
-    const goalOtherCheckbox = document.getElementById("goalOtherCheckbox");
-    const goalOtherWrap = document.getElementById("goalOtherWrap");
-    const goalOtherInput = document.getElementById("goalOtherInput");
-
-    // Локальна дата (без зсуву UTC)
-    const now = new Date();
-    const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    birthDateInput.setAttribute("max", todayISO);
-
-    function updatePhoneRule() {
-      const rule = PHONE_LIMITS[phoneCountry.value] || { len: 10, placeholder: "00 000 00 00" };
-      phoneInput.maxLength = rule.len;
-      phoneInput.placeholder = rule.placeholder;
-      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, rule.len);
-    }
-
-    goalOtherCheckbox.addEventListener("change", () => {
-      if (goalOtherCheckbox.checked) {
-        goalOtherWrap.classList.remove("hidden");
-        goalOtherInput.focus();
-      } else {
-        goalOtherWrap.classList.add("hidden");
-        goalOtherInput.value = "";
-      }
-    });
-
-    phoneCountry.addEventListener("change", () => {
-      updatePhoneRule();
-      phoneInput.focus();
-    });
-
-    phoneInput.addEventListener("input", () => {
-      const rule = PHONE_LIMITS[phoneCountry.value] || { len: 10 };
-      phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, rule.len);
-    });
-
-    updatePhoneRule();
-
-    document.querySelectorAll('input[name="who"]').forEach((radio) => {
-      radio.addEventListener("change", () => {
-        if (radio.value === "Моя дитина" && radio.checked) {
-          childInfoBlock.classList.add("bg-edmi-lavenderSoft/60", "border", "border-edmi-lavenderBorder", "p-3.5");
-        } else {
-          childInfoBlock.classList.remove("bg-edmi-lavenderSoft/60", "border", "border-edmi-lavenderBorder", "p-3.5");
-        }
+function saveDraft() {
+  const data = [...new FormData(form)].filter(([k]) => k !== "website");
+  try { localStorage.setItem(DRAFT, JSON.stringify(data)); } catch {}
+}
+function loadDraft() {
+  try {
+    for (const [k, v] of JSON.parse(localStorage.getItem(DRAFT)) || []) {
+      form.querySelectorAll(`[name="${k}"]`).forEach(el => {
+        if (el.type === "radio" || el.type === "checkbox") { if (el.value === v) el.checked = true; }
+        else el.value = v;
       });
-    });
-
-    function formatDateUA(isoDate) {
-      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "";
-      const [year, month, day] = isoDate.split("-");
-      return `${day}.${month}.${year}`;
     }
+  } catch {}
+}
 
-    function getCheckedValues(name) {
-      return Array.from(form.querySelectorAll(`input[name="${name}"]:checked`))
-        .map((el) => el.value)
-        .join(", ");
-    }
-
-    function getGoalsValue() {
-      const customGoal = (goalOtherInput.value || "").trim();
-      return Array.from(form.querySelectorAll('input[name="goals"]:checked'))
-        .map((el) => (el.value === "Своя відповідь" && customGoal ? `Своя відповідь: ${customGoal}` : el.value))
-        .join(", ");
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      formError.classList.add("hidden");
-
-      const formData = new FormData(form);
-      const countryCode = (formData.get("phoneCountry") || "+380").toString().trim();
-      const rawPhone = (formData.get("phone") || "").toString().replace(/\D/g, "");
-      const expectedLen = (PHONE_LIMITS[countryCode] || { len: 9 }).len;
-      const formattedPhone = rawPhone ? `${countryCode} ${rawPhone}` : "";
-      const rawBirthDate = (formData.get("birthDate") || "").toString().trim();
-      const formattedBirthDate = formatDateUA(rawBirthDate);
-
-      const payloadData = {
-        subject: getCheckedValues("subject"),
-        format: (formData.get("format") || "").toString().trim(),
-        name: (formData.get("name") || "").toString().trim(),
-        birthDate: formattedBirthDate,
-        phone: rawPhone ? `'${formattedPhone}` : "",
-        telegram: (formData.get("telegram") || "").toString().trim(),
-        email: (formData.get("email") || "").toString().trim(),
-        who: (formData.get("who") || "").toString().trim(),
-        childInfo: (formData.get("childInfo") || "").toString().trim(),
-        grade: (formData.get("grade") || "").toString().trim(),
-        level: (formData.get("level") || "").toString().trim(),
-        timezone: (formData.get("timezone") || "").toString().trim(),
-        days: getCheckedValues("days"),
-        time: getCheckedValues("time"),
-        frequency: (formData.get("frequency") || "").toString().trim(),
-        goals: getGoalsValue(),
-        expectations: (formData.get("expectations") || "").toString().trim(),
-        teacherWishes: (formData.get("teacherWishes") || "").toString().trim(),
-      };
-
-      if (!payloadData.subject) {
-        formError.textContent = "Будь ласка, оберіть хоча б один предмет.";
-        formError.classList.remove("hidden");
-        document.getElementById("subjectsGroup").scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      if (!payloadData.name || !formattedBirthDate || !rawPhone || !payloadData.email) {
-        formError.textContent = "Будь ласка, заповніть обов’язкові поля (Ім’я, Дата народження, Номер телефону та E-mail).";
-        formError.classList.remove("hidden");
-        return;
-      }
-      if (rawBirthDate > todayISO || rawBirthDate < "1920-01-01") {
-        formError.textContent = "Будь ласка, оберіть коректну дату народження.";
-        formError.classList.remove("hidden");
-        birthDateInput.focus();
-        return;
-      }
-      if (rawPhone.length !== expectedLen) {
-        formError.textContent = `Будь ласка, введіть рівно ${expectedLen} цифр номера телефону (зараз введено ${rawPhone.length}).`;
-        formError.classList.remove("hidden");
-        phoneInput.focus();
-        return;
-      }
-      if (!payloadData.grade) {
-        formError.textContent = "Будь ласка, оберіть клас або статус (Студент / Дорослий).";
-        formError.classList.remove("hidden");
-        document.getElementById("gradeGroup").scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payloadData.email)) {
-        formError.textContent = "Будь ласка, вкажіть коректну адресу E-mail.";
-        formError.classList.remove("hidden");
-        return;
-      }
-
-      const originalHTML = submitBtn.innerHTML;
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = "<span>Надсилаємо заявку...</span>";
-
-      try {
-        const body = new URLSearchParams(payloadData).toString();
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-          body,
-        });
-
-        form.classList.add("hidden");
-        successState.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (err) {
-        formError.textContent = "Сталася помилка при відправці. Спробуйте, будь ласка, ще раз.";
-        formError.classList.remove("hidden");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = originalHTML;
-      }
+form.addEventListener("change", e => {
+  const t = e.target;
+  if (t.name === "days" && t.checked) {
+    const special = ["Будь-який","Поки не знаю"];
+    form.querySelectorAll('[name="days"]').forEach(i => {
+      if (i !== t && (special.includes(t.value) || special.includes(i.value))) i.checked = false;
     });
+  }
+  refresh(); saveDraft();
+});
+form.addEventListener("input", e => {
+  const f = e.target.closest("[data-f]");
+  if (f) { f.classList.remove("bad"); f.querySelector(".err")?.remove(); }
+  saveDraft();
+});
 
-    resetBtn.addEventListener("click", () => {
-      form.reset();
-      updatePhoneRule();
-      childInfoBlock.classList.remove("bg-edmi-lavenderSoft/60", "border", "border-edmi-lavenderBorder", "p-3.5");
-      goalOtherWrap.classList.add("hidden");
-      goalOtherInput.value = "";
-      successState.classList.add("hidden");
-      form.classList.remove("hidden");
-    });
-  </script>
+function validate() {
+  form.querySelectorAll("[data-f] .err").forEach(e => e.remove());
+  form.querySelectorAll(".bad").forEach(e => e.classList.remove("bad"));
+  const child = val("who") === "Моя дитина", errors = [];
+  const need = (key, ok, msg) => { if (!ok) errors.push([key, msg]); };
+  const dateOk = v => v >= "1920-01-01" && v <= today;
+  need("who", val("who"), "Оберіть, хто буде навчатися");
+  need("subject", all("subject").length, "Оберіть хоча б один предмет");
+  need("name", val("name"), "Напишіть ім’я");
+  if (child) {
+    need("childName", val("childName"), "Напишіть ім’я та прізвище дитини");
+    const year = val("childBirth");
+    need("childBirth", /^\d{4}$/.test(year) && year >= "1920" && year <= today.slice(0, 4), "Вкажіть рік народження, 4 цифри");
+  } else need("birthDate", dateOk(val("birthDate")), "Вкажіть коректну дату народження");
+  need("grade", val("grade"), "Оберіть клас або статус");
+  const {code, n} = normalizePhone(), [, min, max] = PHONES[code];
+  need("phone", n.length >= min && n.length <= max, "Перевірте кількість цифр у номері");
+  need("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")), "Перевірте e-mail, наприклад user@gmail.com");
+  errors.forEach(([key, msg]) => {
+    const f = form.querySelector(`[data-f="${key}"]`);
+    f.classList.add("bad");
+    f.insertAdjacentHTML("beforeend", `<span class="err" role="alert">${msg}</span>`);
+  });
+  if (errors.length) {
+    const f = form.querySelector(".bad");
+    f.scrollIntoView({behavior: "smooth", block: "center"});
+    f.querySelector("input")?.focus({preventScroll: true});
+  }
+  return !errors.length;
+}
+
+let id = Date.now() + "-" + Math.random().toString(36).slice(2);
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  $("sendError").textContent = "";
+  if (!validate()) return;
+  const child = val("who") === "Моя дитина";
+  const ua = v => v.split("-").reverse().join(".");
+  const {code, n} = normalizePhone();
+  const data = {submissionId: id, website: val("website")};
+  ["format","name","telegram","email","who","grade","level","timezone","frequency","expectations","teacherWishes"].forEach(k => data[k] = val(k));
+  ["subject","days","time"].forEach(k => data[k] = all(k).join(", "));
+  data.goals = all("goals").map(g => g === "Своя відповідь" && val("goalOther") ? val("goalOther") : g).join(", ");
+  data.phone = `+${code}${n}`;
+  data.birthDate = child ? "" : ua(val("birthDate"));
+  data.childInfo = child ? `${val("childName")}, ${val("childBirth")}` : "";
+
+  const btn = $("btn"), label = btn.textContent, ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
+  btn.disabled = true; btn.textContent = "Надсилаємо заявку…";
+  try {
+    const res = await fetch(URL_GS, {method: "POST", body: new URLSearchParams(data), signal: ctrl.signal});
+    if (!(await res.json()).ok) throw new Error();
+    try { localStorage.removeItem(DRAFT); } catch {}
+    form.hidden = true; $("done").hidden = false;
+    scrollTo({top: 0, behavior: "smooth"});
+  } catch {
+    $("sendError").textContent = "Не вдалося підтвердити відправку. Ваші відповіді збережені: перевірте інтернет і натисніть кнопку ще раз.";
+  } finally {
+    clearTimeout(timer);
+    btn.disabled = false; btn.textContent = label;
+  }
+});
+
+loadDraft();
+refresh();
+</script>
 </body>
 </html>
