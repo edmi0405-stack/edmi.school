@@ -62,7 +62,7 @@ button:disabled{opacity:.65}
   <div class="f" data-f="name"><label class="t" for="name">Ваше ім’я *</label><input id="name" name="name" autocomplete="given-name"></div>
   <div class="f" data-f="birthDate"><label class="t" for="birthDate">Ваша дата народження *</label><input type="date" id="birthDate" name="birthDate"></div>
   <div class="f" data-f="childName" hidden><label class="t" for="childName">Ім’я та прізвище дитини *</label><input id="childName" name="childName"></div>
-  <div class="f" data-f="childBirth" hidden><label class="t" for="childBirth">Рік народження дитини *</label><input id="childBirth" name="childBirth" inputmode="numeric" maxlength="4" placeholder="Наприклад, 2015"></div>
+  <div class="f" data-f="childBirth" hidden><label class="t" for="childBirth">Дата народження дитини *</label><input type="date" id="childBirth" name="childBirth"></div>
   <div class="f" data-f="grade"><span class="t" id="gradeTitle">Клас або статус *</span><div class="chips" data-type="radio" data-name="grade" data-opts="1 клас|2 клас|3 клас|4 клас|5 клас|6 клас|7 клас|8 клас|9 клас|10 клас|11 клас|Студент|Дорослий"></div></div>
   <div class="f" data-f="phone"><label class="t" for="phone">Номер телефону *</label>
     <div class="phone"><select id="phoneCountry" name="phoneCountry" aria-label="Код країни"></select><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="067 123 45 67"></div></div>
@@ -85,7 +85,7 @@ button:disabled{opacity:.65}
 
   <button id="btn">Записатися на пробний урок</button>
   <span class="err" id="sendError" role="alert"></span>
-  <p class="note">Натискаючи кнопку, ви погоджуєтесь на обробку заявки менеджером edmi.school</p>
+  <p class="note">Надсилаючи форму, ви даєте згоду на обробку вказаних у ній персональних даних.</p>
 </form>
 <div id="done" hidden>
   <h1>Заявку прийнято!</h1>
@@ -113,7 +113,7 @@ const all = n => new FormData(form).getAll(n);
 
 const d = new Date();
 const today = new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-$("birthDate").max = today; $("birthDate").min = "1920-01-01";
+["birthDate","childBirth"].forEach(id => { $(id).max = today; $(id).min = "1920-01-01"; });
 
 function normalizePhone() {
   let raw = val("phone"), n = raw.replace(/\D/g, ""), code = $("phoneCountry").value;
@@ -184,8 +184,7 @@ function validate() {
   need("name", val("name"), "Напишіть ім’я");
   if (child) {
     need("childName", val("childName"), "Напишіть ім’я та прізвище дитини");
-    const year = val("childBirth");
-    need("childBirth", /^\d{4}$/.test(year) && year >= "1920" && year <= today.slice(0, 4), "Вкажіть рік народження, 4 цифри");
+    need("childBirth", dateOk(val("childBirth")), "Вкажіть коректну дату народження");
   } else need("birthDate", dateOk(val("birthDate")), "Вкажіть коректну дату народження");
   need("grade", val("grade"), "Оберіть клас або статус");
   const {code, n} = normalizePhone(), [, min, max] = PHONES[code];
@@ -212,24 +211,26 @@ form.addEventListener("submit", async e => {
   const child = val("who") === "Моя дитина";
   const ua = v => v.split("-").reverse().join(".");
   const {code, n} = normalizePhone();
-  const data = {submissionId: id, website: val("website")};
+  const data = {submissionId: id, website: val("website"), consent: "Так (надсилання форми)"};
   ["format","name","telegram","email","who","grade","level","timezone","frequency","expectations","teacherWishes"].forEach(k => data[k] = val(k));
   ["subject","days","time"].forEach(k => data[k] = all(k).join(", "));
   data.goals = all("goals").map(g => g === "Своя відповідь" && val("goalOther") ? val("goalOther") : g).join(", ");
   data.phone = `+${code}${n}`;
   data.birthDate = child ? "" : ua(val("birthDate"));
-  data.childInfo = child ? `${val("childName")}, ${val("childBirth")}` : "";
+  data.childInfo = child ? `${val("childName")}, ${ua(val("childBirth"))}` : "";
 
   const btn = $("btn"), label = btn.textContent, ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
   btn.disabled = true; btn.textContent = "Надсилаємо заявку…";
   try {
     const res = await fetch(URL_GS, {method: "POST", body: new URLSearchParams(data), signal: ctrl.signal});
-    if (!(await res.json()).ok) throw new Error();
+    const r = await res.json();
+    if (!(r.ok || r.status === "ok")) throw new Error("Відповідь скрипта: " + JSON.stringify(r));
     try { localStorage.removeItem(DRAFT); } catch {}
     form.hidden = true; $("done").hidden = false;
     scrollTo({top: 0, behavior: "smooth"});
-  } catch {
+  } catch (err) {
+    console.error(err);
     $("sendError").textContent = "Не вдалося підтвердити відправку. Ваші відповіді збережені: перевірте інтернет і натисніть кнопку ще раз.";
   } finally {
     clearTimeout(timer);
@@ -242,4 +243,3 @@ refresh();
 </script>
 </body>
 </html>
-
